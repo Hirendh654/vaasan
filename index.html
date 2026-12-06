@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOVO BY HIRENDRAVAASAN C</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- Three.js 3D Graphics Engine -->
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+  <!-- 3D WebGL Graphics Canvas & Ambient Overlays -->
+  <div id="webgl-bg"></div>
+  <div class="aurora-glow"></div>
+  <div class="scanline-overlay"></div>
+
+  <div class="hud-container">
+    <!-- Top Futuristic HUD Header -->
+    <header class="cyber-header">
+      <div class="corner-bracket tl"></div>
+      <div class="corner-bracket tr"></div>
+      <div class="corner-bracket bl"></div>
+      <div class="corner-bracket br"></div>
+
+      <div class="brand-cluster">
+        <div class="holo-ring">
+          <div class="pulse-core"></div>
+        </div>
+        <div>
+          <h1 class="brand-title">HOVO <span class="accent">BY HIRENDRAVAASAN C</span></h1>
+          <p class="brand-sub">QUANTUM NEURAL VAULT & HOLEX EXCHANGE // CORE ONLINE</p>
+        </div>
+      </div>
+
+      <nav class="mode-switch">
+        <button id="navVaultBtn" class="cyber-btn active" onclick="switchModule('vault')">
+          <span class="btn-tag">01</span> FILE VAULT
+        </button>
+        <button id="navHolexBtn" class="cyber-btn neon-magenta" onclick="switchModule('holex')">
+          <span class="btn-tag">02</span> HOLEX MARKET
+        </button>
+      </nav>
+    </header>
+
+    <!-- MODULE 1: HOVO FILE VAULT -->
+    <main id="vaultModule" class="module-view active">
+      <div class="grid-2col">
+        <!-- Upload Section -->
+        <section class="glass-panel">
+          <div class="panel-header">
+            <h2>// DATA INGESTION NODE</h2>
+            <span class="status-badge">UPLINK ACTIVE</span>
+          </div>
+          <div id="dropZone" class="drop-zone">
+            <div class="scanner-line"></div>
+            <div class="hex-icon">⬡</div>
+            <p class="drop-title">DRAG & DROP FILES INTO VAULT</p>
+            <p class="drop-hint">PDF, Images, Docs, Code, Media — Encrypted Local Storage</p>
+            <input type="file" id="fileInput" multiple hidden />
+            <button class="cyber-btn small" onclick="document.getElementById('fileInput').click()">
+              INITIALIZE FILE UPLOAD
+            </button>
+          </div>
+          <div id="uploadFeedback" class="feedback-msg"></div>
+        </section>
+
+        <!-- Search & Open Section -->
+        <section class="glass-panel">
+          <div class="panel-header">
+            <h2>// NEURAL ARCHIVE SEARCH</h2>
+            <span id="fileCountBadge" class="status-badge">0 FILES</span>
+          </div>
+          <div class="search-bar-wrap">
+            <input
+              type="text"
+              id="fileSearchInput"
+              class="cyber-input"
+              placeholder="Search uploaded files by name or format..."
+              oninput="renderFiles()"
+            />
+          </div>
+          <div id="fileList" class="data-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MODULE 2: HOLEX MARKETPLACE -->
+    <main id="holexModule" class="module-view">
+      <!-- Option Selector: BUY or SELL -->
+      <div class="holex-selector">
+        <button id="holexBuyTab" class="portal-card active" onclick="switchHolexMode('buy')">
+          <span class="portal-code">PROTOCOL // BUY</span>
+          <h3>BROWSE MARKETPLACE</h3>
+          <p>Inspect listed products, pricing, year & seller contact</p>
+        </button>
+        <button id="holexSellTab" class="portal-card magenta" onclick="switchHolexMode('sell')">
+          <span class="portal-code">PROTOCOL // SELL</span>
+          <h3>DEPLOY LISTING</h3>
+          <p>Upload product photo, price, purchase year & contact</p>
+        </button>
+      </div>
+
+      <!-- HOLEX: BUY VIEW -->
+      <section id="holexBuyView" class="glass-panel">
+        <div class="panel-header">
+          <h2>// ACTIVE SELLER LISTINGS</h2>
+          <input
+            type="text"
+            id="productSearchInput"
+            class="cyber-input compact"
+            placeholder="Filter products..."
+            oninput="renderProducts()"
+          />
+        </div>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <!-- HOLEX: SELL VIEW -->
+      <section id="holexSellView" class="glass-panel hidden">
+        <div class="panel-header">
+          <h2>// REGISTER PRODUCT ON HOLEX</h2>
+          <span class="status-badge magenta">SELLER TERMINAL</span>
+        </div>
+        <form id="sellForm" class="cyber-form" onsubmit="handleProductSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>PRODUCT TITLE / MODEL</label>
+              <input type="text" id="prodName" class="cyber-input" required placeholder="e.g. Quantum Drone X1 / MacBook Pro" />
+            </div>
+            <div class="form-group">
+              <label>PRICE (₹ / $)</label>
+              <input type="text" id="prodPrice" class="cyber-input" required placeholder="e.g. ₹45,000" />
+            </div>
+            <div class="form-group">
+              <label>YEAR OF PURCHASE</label>
+              <input type="number" id="prodYear" class="cyber-input" min="1990" max="2026" required placeholder="e.g. 2024" />
+            </div>
+            <div class="form-group">
+              <label>SELLER CONTACT (PHONE / EMAIL)</label>
+              <input type="text" id="prodContact" class="cyber-input" required placeholder="e.g. +91 98765 43210" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>PRODUCT SPECIFICATIONS & CONDITION DETAILS</label>
+            <textarea id="prodDetails" class="cyber-input" rows="3" required placeholder="Enter condition, warranty status, accessories included..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>PRODUCT PHOTO</label>
+            <div class="photo-upload-box">
+              <input type="file" id="prodPhoto" accept="image/*" required onchange="previewProductImage(event)" />
+              <img id="photoPreview" class="photo-preview hidden" alt="Preview" />
+            </div>
+          </div>
+
+          <button type="submit" class="cyber-btn neon-magenta full-width">
+            PUBLISH TO HOLEX NETWORK
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal-card glass-panel">
+      <button class="close-btn" onclick="forceCloseModal()">✕</button>
+      <img id="modalImg" src="" alt="Product" class="modal-img" />
+      <div class="modal-body">
+        <span id="modalYear" class="status-badge magenta">YEAR: 2025</span>
+        <h2 id="modalTitle">Product Name</h2>
+        <p id="modalPrice" class="modal-price">₹0</p>
+        <div class="modal-meta">
+          <p><strong>SELLER CONTACT:</strong> <span id="modalContact"></span></p>
+          <p><strong>SPECIFICATIONS:</strong></p>
+          <p id="modalDesc" class="modal-desc"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
